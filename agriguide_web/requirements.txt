@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+python-multipart
+onnxruntime
+pillow
+numpy
+requests
+scikit-learn
+joblib
+pandas
+pymongo
+scikit-learn
+joblib
+pandas

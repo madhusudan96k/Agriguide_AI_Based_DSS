@@ -1,0 +1,7 @@
+crop,rows,MAE,mean_actual,MAE_%_of_mean
+Cotton,48,1.76,17.24,10.2
+Groundnut,48,1.25,15.7,8.0
+Maize,48,4.52,44.82,10.1
+Rice,48,4.03,41.51,9.7
+Soybean,48,1.16,13.86,8.4
+Wheat,48,4.86,44.38,11.0

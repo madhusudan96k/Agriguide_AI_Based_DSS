@@ -1,0 +1,19 @@
+{
+  "split": "time-based: train years < 2021, test years >= 2021",
+  "synthetic_data": true,
+  "metrics": {
+    "LinearRegression (baseline)": {
+      "MAE": 3.2247734738752984,
+      "RMSE": 4.324056911737961,
+      "R2": 0.9221296117490917
+    },
+    "RandomForest (primary)": {
+      "MAE": 2.929552676806095,
+      "RMSE": 4.182369062049527,
+      "R2": 0.927149213632815
+    }
+  },
+  "rf_train_r2": 0.9777795780279493,
+  "interval_rel_halfwidth": 0.16875929008511378,
+  "interval_test_coverage": 0.8194444444444444
+}

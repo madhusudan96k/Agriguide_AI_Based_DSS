@@ -1,0 +1,7 @@
+pandas
+scikit-learn
+scipy
+matplotlib
+joblib
+# optional, for the SHAP plot in explain.py (falls back to permutation importance without it):
+# shap

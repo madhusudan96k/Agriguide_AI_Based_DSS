@@ -1,0 +1,29 @@
+=== DATA QUALITY REPORT ===
+Rows: 1872   Columns: 19
+data_source values: ['SYNTHETIC - generated for pipeline testing, NOT real data']
+WARNING: synthetic data detected. Metrics only show the pipeline works;
+         they say NOTHING about real-world accuracy.
+
+Missing values:
+  soil_ph: 9 (0.5%)  -> handled by median/most-frequent imputation
+  humidity_pct: 19 (1.0%)  -> handled by median/most-frequent imputation
+  previous_year_yield_q_ha: 144 (7.7%)  -> handled by median/most-frequent imputation
+
+Exact duplicate rows: 0 (removed)
+Invalid/empty-target rows removed: 0
+
+Median yield per crop (must be in quintal/hectare):
+  Cotton: 17.0 q/ha
+  Groundnut: 15.7 q/ha
+  Maize: 44.7 q/ha
+  Rice: 40.2 q/ha
+  Soybean: 13.9 q/ha
+  Wheat: 42.9 q/ha
+Extreme outliers (3xIQR within crop): 0 (reported, NOT removed - verify manually)
+
+Target-leakage check:
+  Dropping columns derived from the target: ['production_q']
+  (production_q / (yield x area) ~ 1.00 -> it is the target in disguise)
+  previous_year_yield_q_ha is legitimate ONLY because it is last year's yield;
+  the time-based split below ensures no future year is seen in training.
+  Leaky columns removed.

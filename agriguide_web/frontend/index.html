@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgriGuide: farm decision support</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--ink:#1c2a24;--muted:#5d6b63;--leaf:#1f5a3f;--leaf-soft:#e3eee7;--paper:#f5f6f1;--card:#fff;--line:#d8ddd2;
+--low:#2e7d57;--mod:#b7791f;--high:#c2571a;--sev:#a4262c;--focus:#0b66c3}
+@media (prefers-color-scheme:dark){:root{--ink:#e8eee9;--muted:#9fb0a6;--leaf:#6fcf9b;--leaf-soft:#1d3329;--paper:#121a16;--card:#1a241f;--line:#2e3d35;
+--low:#6fcf9b;--mod:#e0a93b;--high:#ee8a4d;--sev:#f06a6f;--focus:#6db3ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;background-image:radial-gradient(ellipse at 8% 10%,rgba(91,151,105,.12),transparent 32%),radial-gradient(ellipse at 92% 88%,rgba(211,177,91,.12),transparent 30%);background-attachment:fixed}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:Bitter,Georgia,serif;margin:0;line-height:1.2}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh;animation:fadeUp .55s ease both}
+nav{border-right:1px solid var(--line);padding:24px 16px;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(14px);position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{font-family:Bitter,Georgia,serif;font-size:22px;font-weight:700;color:var(--leaf)}
+.tag{font-size:13px;color:var(--muted);margin:2px 0 22px}
+nav button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:10px 12px;border-radius:6px;font:inherit;cursor:pointer}
+nav button[aria-current=page]{background:var(--leaf-soft);font-weight:600}
+nav small{display:block;font-size:12px;color:var(--muted)}
+main{padding:28px clamp(16px,4vw,48px);max-width:1100px}
+.lede{color:var(--muted);max-width:60ch;margin:6px 0 24px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+fieldset{border:0;padding:0;margin:0 0 20px}
+legend,label.t{font-weight:600;display:block;margin-bottom:6px;padding:0}
+.drop{display:grid;place-items:center;text-align:center;min-height:220px;border:2px dashed var(--line);border-radius:10px;background:var(--card);cursor:pointer;padding:12px;overflow:hidden}
+.drop.over,.drop:hover{border-color:var(--leaf)}
+.drop img{max-width:100%;max-height:260px;border-radius:6px}
+.drop span{color:var(--muted)}
+select,input[type=number]{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.row label{font-size:13px;color:var(--muted)}
+.opts label{margin-right:16px;display:inline-block}
+.btn{border:0;border-radius:6px;background:var(--leaf);color:#fff;font:600 16px "Public Sans",sans-serif;padding:12px 22px;cursor:pointer}
+@media (prefers-color-scheme:dark){.btn{color:#0d1511}}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.ghost{background:none;color:var(--leaf);border:1px solid var(--leaf);padding:8px 14px;font-size:14px}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px;min-height:300px}
+.empty{color:var(--muted)}
+.err{color:var(--sev);font-weight:600;margin-top:12px}
+.lvl{display:inline-block;padding:3px 12px;border-radius:99px;font-weight:600;color:#fff;font-size:14px}
+.Low{background:var(--low)}.Moderate{background:var(--mod)}.High{background:var(--high)}.Severe{background:var(--sev)}
+@media (prefers-color-scheme:dark){.lvl{color:#0d1511}}
+.bar{height:8px;background:var(--leaf-soft);border-radius:4px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:var(--leaf)}
+.alert{border-left:4px solid var(--leaf);background:var(--leaf-soft);padding:10px 14px;margin:14px 0;border-radius:0 6px 6px 0}
+.alert.warn{border-color:var(--mod)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:12px 0;font-size:14px}
+dt{color:var(--muted)}dd{margin:0}
+.top li{display:flex;justify-content:space-between;font-size:14px}
+.top{list-style:none;padding:0;margin:6px 0 0}
+.plan{background:var(--card);border:2px dashed var(--line);border-radius:10px;padding:22px}.plan ul{padding-left:20px;margin:8px 0 0}.tagp{display:inline-block;font-size:12px;font-weight:600;color:var(--mod);margin-bottom:12px}.demo{background:var(--mod);color:#fff;border-radius:6px;padding:8px 14px;font-weight:600;margin:0 0 14px}@media (prefers-color-scheme:dark){.demo{color:#121a16}}
+.note{font-size:13px;color:var(--muted);margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.marketTable{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px;display:block;overflow-x:auto}.marketTable th,.marketTable td{padding:9px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}.marketTable th{color:var(--muted)}
+@media (max-width:820px){.app{grid-template-columns:1fr}nav{border:0;border-bottom:1px solid var(--line);padding:14px}nav .tag{margin-bottom:8px}nav .mods{display:flex;gap:6px;overflow-x:auto}nav button{white-space:nowrap;width:auto}.cols{grid-template-columns:1fr}}
+
+.ic{width:20px;height:20px;flex:none;margin-right:10px}
+nav button{display:flex;align-items:center;transition:background .2s,transform .2s,color .2s}
+nav button:hover{background:var(--leaf-soft);transform:translateX(4px)}
+nav button:hover .ic,nav button[aria-current=page] .ic{color:var(--leaf)}
+.hero{position:relative;height:180px;border-radius:12px;overflow:hidden;margin:0 0 26px;background:var(--leaf-soft);border:1px solid var(--line)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.heroText{position:relative;padding:24px 28px;max-width:60%}
+.heroText b{display:block;font:700 clamp(20px,3vw,30px)/1.2 Bitter,Georgia,serif;color:var(--ink)}
+.heroText span{display:block;margin-top:8px;font-size:14px;color:var(--muted)}
+.sun{transform-box:fill-box;transform-origin:center;animation:pulse 4s ease-in-out infinite}
+.cloud{animation:drift 22s ease-in-out infinite alternate}.c2{animation-duration:30s}
+.sway{transform-box:fill-box;transform-origin:0 100%;animation:sway 5s ease-in-out infinite alternate}
+.float{animation:float 3.6s ease-in-out infinite}.emptyBox{text-align:center;padding:36px 0}
+.up{color:var(--leaf);margin-bottom:6px;transition:transform .25s}
+.drop{transition:border-color .2s,background .2s,transform .2s,box-shadow .2s}
+.drop:hover,.drop.over{background:var(--leaf-soft);transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.08)}
+.drop:hover .up{transform:translateY(-4px) rotate(-6deg)}
+.btn{transition:transform .2s,box-shadow .2s,filter .2s}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 18px rgba(31,90,63,.3);filter:brightness(1.08)}
+.btn:active:not(:disabled){transform:translateY(0)}
+.btn:disabled::after{content:"";display:inline-block;width:14px;height:14px;margin-left:10px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+.panel,.plan{transition:box-shadow .25s,transform .25s}
+.panel:hover,.plan:hover{box-shadow:0 10px 26px rgba(0,0,0,.08)}
+.top li{padding:4px 6px;border-radius:4px;transition:background .15s,padding-left .15s}
+.top li:hover{background:var(--leaf-soft);padding-left:12px}
+select,input[type=number]{transition:border-color .2s,box-shadow .2s}
+select:hover,input[type=number]:hover{border-color:var(--leaf)}
+.mod:not([hidden]){animation:fadeUp .45s ease both}
+#out>*{animation:fadeUp .5s ease both}
+#out>:nth-child(2){animation-delay:.06s}#out>:nth-child(3){animation-delay:.12s}#out>:nth-child(4){animation-delay:.18s}
+#out>:nth-child(5){animation-delay:.24s}#out>:nth-child(6){animation-delay:.3s}#out>:nth-child(n+7){animation-delay:.36s}
+.bar i{transform-origin:left;animation:grow .9s .15s ease-out both}
+.lvl.Severe,.lvl.High{animation:badge 1.8s ease-in-out infinite}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pulse{50%{transform:scale(1.12)}}
+@keyframes badge{50%{box-shadow:0 0 0 6px rgba(194,87,26,.22)}}
+@keyframes drift{to{transform:translateX(70px)}}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:820px){.heroText{max-width:100%}nav button{padding:8px 10px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{height:270px;background:linear-gradient(90deg,rgba(13,34,24,.84),rgba(13,34,24,.1)),url('https://images.unsplash.com/photo-1712042360657-2295921f3d3a?auto=format&fit=crop&w=1800&q=85') center 56%/cover;border:0;box-shadow:0 16px 36px rgba(22,55,38,.18)}
+.hero svg{opacity:.22}.heroText{max-width:62%;padding:38px 34px}.heroText b{color:#fff;font-size:clamp(28px,4vw,44px)}.heroText span{color:#eff7ef;font-size:16px}
+.hero::after{content:'FIELD NOTES  /  SEASONAL SUPPORT';position:absolute;right:20px;bottom:16px;color:#fff;font-size:11px;font-weight:600;letter-spacing:.14em;text-shadow:0 2px 8px #17241b}
+nav button small{margin-left:auto;color:var(--leaf);font-size:11px}.sectionHead{display:flex;align-items:end;justify-content:space-between;gap:20px;margin:12px 0 22px}.eyebrow{color:var(--leaf);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin:0 0 8px}.photoGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}.photoCard{margin:0;overflow:hidden;border-radius:10px;background:var(--card);border:1px solid var(--line);transition:transform .22s,box-shadow .22s}.photoCard:hover{transform:translateY(-5px);box-shadow:0 12px 26px rgba(0,0,0,.12)}.photoCard img{width:100%;height:150px;object-fit:cover;display:block}.photoCard figcaption{padding:10px 12px;font-size:13px;color:var(--muted)}
+.formCard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin:16px 0;box-shadow:0 8px 24px rgba(24,45,32,.04)}.formGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.formGrid .wide{grid-column:1/-1}.formGrid label,.formCard>label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}.formCard input,.formCard select,.formCard textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font:inherit}.formCard textarea{min-height:90px;resize:vertical}.formCard input:focus,.formCard textarea:focus{border-color:var(--leaf);box-shadow:0 0 0 3px var(--leaf-soft);outline:0}.resultCards{display:grid;gap:12px;margin-top:16px}.cropResult{border:1px solid var(--line);border-radius:9px;padding:16px;background:var(--card);animation:fadeUp .35s ease both}.cropResult h3{margin-bottom:6px}.successBox{border-left:4px solid var(--leaf);background:var(--leaf-soft);padding:14px;border-radius:7px;margin-top:16px}.idBadge{font-weight:700;font-size:20px;color:var(--leaf);letter-spacing:.06em}.profileMeta{color:var(--muted);font-size:14px}.fileList{padding-left:20px}.quiet{font-size:13px;color:var(--muted)}.btn:focus-visible,nav button:focus-visible{outline-offset:3px}
+@media(max-width:700px){.photoGrid{grid-template-columns:1fr}.photoCard img{height:190px}.formGrid{grid-template-columns:1fr}.formGrid .wide{grid-column:auto}.hero{height:230px}.heroText{max-width:90%;padding:28px 20px}}
+.welcome{min-height:100vh;display:grid;place-items:center;padding:28px;background:linear-gradient(115deg,rgba(9,31,20,.78),rgba(20,51,31,.38)),url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2200&q=88') center/cover fixed;color:#fff;position:relative;overflow:hidden}
+.welcome::before,.welcome::after{content:"";position:absolute;border:1px solid rgba(255,255,255,.18);border-radius:50%;width:480px;height:480px;animation:ring 18s linear infinite;pointer-events:none}.welcome::after{width:660px;height:660px;animation-direction:reverse;animation-duration:28s}
+.welcomeCard{position:relative;z-index:1;width:min(760px,100%);padding:clamp(28px,6vw,64px);border:1px solid rgba(255,255,255,.34);border-radius:28px;background:rgba(13,35,23,.52);backdrop-filter:blur(14px);box-shadow:0 26px 80px rgba(0,0,0,.28);animation:fadeUp .8s ease both}
+.welcomeBrand{font:700 14px "Public Sans",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#cce9ce}.welcomeCard h1{font-size:clamp(40px,8vw,76px);margin:14px 0;line-height:1.05}.welcomeCard p{max-width:54ch;color:#edf5eb;font-size:18px}.welcomeActions{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:28px}.welcome .btn{background:#d5efc9;color:#163c29;padding:14px 24px}.welcomeHint{font-size:13px;color:#e0ebdd}.profilePhoto{width:96px;height:96px;object-fit:cover;border-radius:50%;border:4px solid var(--card);box-shadow:0 8px 24px rgba(22,55,38,.22)}.photoPreview{width:112px;height:112px;object-fit:cover;border-radius:50%;border:3px solid var(--leaf-soft);margin-top:10px}.profileHeader{display:flex;align-items:center;gap:18px;margin-bottom:16px}.formCard,.photoCard{transition:transform .25s ease,box-shadow .25s ease}.formCard:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(24,45,32,.10)}.photoCard:hover img{transform:scale(1.045)}.photoCard img{transition:transform .5s ease}.formCard input[type=file]{cursor:pointer}
+.weatherCard{border:1px solid var(--line);border-radius:10px;padding:16px;background:linear-gradient(135deg,var(--leaf-soft),var(--card))}.weatherCard h2{font-size:20px}.weatherActions{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.weatherPlace{display:grid;gap:5px;min-width:min(260px,100%);font-size:13px;font-weight:600}.weatherPlace input{padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit}
+@keyframes ring{to{transform:rotate(360deg) scale(1.06)}}
+@media(max-width:820px){nav{position:relative;height:auto;backdrop-filter:none}}
+@media(prefers-reduced-motion:reduce){.welcome::before,.welcome::after{animation:none}}
+</style>
+</head>
+<body>
+<section class="welcome" id="welcome" aria-labelledby="welcomeTitle">
+  <div class="welcomeCard"><div class="welcomeBrand">AgriGuide · farm decision support</div>
+    <h1 id="welcomeTitle">Good decisions<br>start in the field.</h1>
+    <p>Bring your farm details, crop planning, plant health, water estimates, and harvest decisions together in one place.</p>
+    <div class="welcomeActions"><button class="btn" id="enterApp" type="button">Get started <span aria-hidden="true">→</span></button><span class="welcomeHint">A practical workspace for every growing season</span></div>
+  </div>
+</section>
+<div class="app" id="appShell" hidden>
+<nav aria-label="Modules">
+  <div class="brand">AgriGuide</div>
+  <p class="tag">Decision support for farmers</p>
+  <div class="mods">
+    <button data-m="farmer" aria-current="page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M17 11h5m-2.5-2.5v5"/></svg><span>Farmer profile<small>profile</small></span></button>
+    <button data-m="m1"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8M12 13c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/></svg><span>Crop &amp; variety<small>ready</small></span></button>
+    <button data-m="m2"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 4 6 7 6 10a6 6 0 0 1-12 0c0-3 3-6 6-10z"/></svg><span>Nutrient &amp; water<small>ready</small></span></button>
+    <button data-m="m3" aria-current="page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14zM5 19l8-8"/></svg><span>Disease &amp; pest alert</span></button>
+    <button data-m="m4"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Yield &amp; market<small>ready</small></span></button>
+  </div>
+</nav>
+<main>
+<div class="hero"><svg viewBox="0 0 1000 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<circle class="sun" cx="700" cy="52" r="26" fill="#e8b84a"/>
+<g class="cloud" fill="var(--card)" opacity=".8"><ellipse cx="520" cy="46" rx="46" ry="12"/><ellipse cx="550" cy="38" rx="28" ry="11"/></g>
+<g class="cloud c2" fill="var(--card)" opacity=".7"><ellipse cx="860" cy="30" rx="38" ry="10"/><ellipse cx="882" cy="23" rx="22" ry="9"/></g>
+<path d="M0 140Q200 90 400 130T800 110T1000 125V200H0Z" fill="var(--leaf)" opacity=".25"/>
+<path d="M0 165Q250 120 520 160T1000 150V200H0Z" fill="var(--leaf)" opacity=".45"/>
+<path d="M0 185Q300 150 600 180T1000 170V200H0Z" fill="var(--leaf)" opacity=".8"/>
+<g transform="translate(880 112)"><g class="sway"><path d="M0 70C0 30 30 5 74 0 74 40 44 70 0 70Z" fill="var(--leaf)"/><path d="M0 70L56 14" stroke="var(--leaf-soft)" stroke-width="3" fill="none"/></g></g></svg>
+<div class="heroText"><b>Good decisions<br>start in the field.</b><span>Practical crop and plant health support, built around your farm.</span></div></div>
+<div id="m3" class="mod" hidden>
+  <h1>Check a leaf and the weather</h1>
+  <p class="lede">Upload a photo of one leaf. AgriGuide names the likely disease and, with the last 7 days of weather, tells you how fast it could spread.</p>
+  <form id="f" class="cols">
+    <div>
+      <fieldset>
+        <legend>Leaf photo</legend>
+        <label class="drop" id="drop" for="img"><svg class="up" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14zM5 19l8-8"/></svg><span id="dropText">Click to choose a photo, or drop it here.<br>Use daylight and fill the frame with one leaf.</span></label>
+        <input id="img" name="image" type="file" accept="image/*" hidden required>
+      </fieldset>
+      <fieldset>
+        <label class="t" for="crop">Crop</label>
+        <select id="crop" name="crop">
+          <option value="">Not sure (let AgriGuide decide)</option>
+          <option value="Tomato">Tomato</option><option value="Potato">Potato</option>
+          <option value="Grape">Grape</option><option value="Corn_(maize)">Maize (corn)</option>
+        </select>
+        <p class="hint">Choosing the crop gives more reliable results.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Weather, last 7 days</legend>
+        <div class="opts">
+          <label><input type="radio" name="wm" value="loc" checked> Use my location</label>
+          <label><input type="radio" name="wm" value="man"> Enter it myself</label>
+          <label><input type="radio" name="wm" value="none"> Skip</label>
+        </div>
+        <div id="locBox"><button type="button" class="btn ghost" id="locBtn">Share my location</button><p class="hint" id="locMsg">Location is used only to look up weather.</p></div>
+        <div id="manBox" class="row" hidden>
+          <div><label for="temp">Avg temperature (°C)</label><input id="temp" type="number" step="0.1" min="-10" max="55"></div>
+          <div><label for="rh">Avg humidity (%)</label><input id="rh" type="number" step="1" min="0" max="100"></div>
+          <div><label for="rain">Total rain (mm)</label><input id="rain" type="number" step="0.1" min="0" max="2000"></div>
+        </div>
+      </fieldset>
+      <button class="btn" id="go" type="submit">Check this leaf</button>
+      <div class="err" id="err" role="alert"></div>
+    </div>
+    <section class="panel" id="out" aria-live="polite"><div class="emptyBox"><svg class="float" width="86" height="86" viewBox="0 0 24 24" fill="none" stroke="var(--leaf)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14zM5 19l8-8"/></svg><p class="empty">Your result will appear here.</p></div></section>
+  </form>
+</div>
+<div id="m1" class="mod" hidden><p class="eyebrow">Plan with your soil</p><h1>Crop recommendation</h1><p class="lede">Enter values from your soil test. If you do not know today's weather, fill the weather fields from your current location or a place name.</p><div class="formCard"><form id="cropForm" class="formGrid">
+<div><label for="N">Nitrogen (N)</label><input id="N" name="n" type="number" step="any" required></div><div><label for="P">Phosphorus (P)</label><input id="P" name="p" type="number" step="any" required></div><div><label for="K">Potassium (K)</label><input id="K" name="k" type="number" step="any" required></div><div><label for="ph">Soil pH</label><input id="ph" name="ph" type="number" step="any" min="0" max="14" required></div>
+<div class="wide weatherCard"><h2>Weather details</h2><p class="quiet">Get current temperature and humidity plus today's precipitation estimate. You can edit the values after they are filled in.</p><div class="weatherActions"><button class="btn ghost" id="cropWeatherCurrent" type="button">Use my current location</button><label class="weatherPlace" for="cropWeatherPlace"><span>Or enter a city / district</span><input id="cropWeatherPlace" type="text" maxlength="120" placeholder="e.g. Pune, Maharashtra"></label><button class="btn ghost" id="cropWeatherSearch" type="button">Get weather for place</button></div><p id="cropWeatherStatus" class="hint" role="status" aria-live="polite"></p><p class="note">The crop model was trained on crop recommendation data, where rainfall may represent a broader growing period. Today's precipitation is only an estimate; replace it with expected seasonal rainfall when you know it.</p></div>
+<div><label for="temperature">Temperature (°C)</label><input id="temperature" name="temperature" type="number" step="any" required></div><div><label for="humidity">Humidity (%)</label><input id="humidity" name="humidity" type="number" step="any" min="0" max="100" required></div><div><label for="rainfall">Rainfall (mm)</label><input id="rainfall" name="rainfall" type="number" step="any" min="0" required></div>
+<div class="wide"><button class="btn" type="submit">Find suitable crops</button><p class="quiet">Scores describe similarity to the training data, not guaranteed yield or profit.</p></div></form><div id="cropErr" class="err" role="alert"></div><div id="cropResults" class="resultCards" aria-live="polite"></div></div></div>
+<div id="m2" class="mod" hidden><p class="eyebrow">Two separate estimates</p><h1>Nutrient &amp; water</h1><p class="lede">The fertilizer model chooses a fertilizer type. The water model estimates daily reference evapotranspiration (ET0); neither model provides a complete application or irrigation schedule.</p>
+<section class="formCard"><h2>Fertilizer type</h2><p class="quiet">Use current soil readings. The model does not recommend how much to apply.</p><form id="fertilizerForm" class="formGrid">
+<div><label for="m2crop">Crop</label><select id="m2crop" required></select></div><div><label for="m2soil">Soil type</label><select id="m2soil" required></select></div>
+<div class="wide weatherCard"><h3>Fill current weather</h3><p class="quiet">Use your location or search for a city to fill temperature and humidity. Soil moisture and N/P/K still come from your field or soil test.</p><div class="weatherActions"><button class="btn ghost" id="m2WeatherCurrent" type="button">Use my current location</button><label class="weatherPlace" for="m2WeatherPlace"><span>Or enter a city / district</span><input id="m2WeatherPlace" type="text" maxlength="120" placeholder="e.g. Pune, Maharashtra"></label><button class="btn ghost" id="m2WeatherSearch" type="button">Get weather for place</button></div><p id="m2WeatherStatus" class="hint" role="status" aria-live="polite"></p></div>
+<div><label for="m2temp">Temperature (°C)</label><input id="m2temp" type="number" step="any" required></div><div><label for="m2humidity">Humidity (%)</label><input id="m2humidity" type="number" min="0" max="100" step="any" required></div>
+<div><label for="m2moisture">Soil moisture (dataset scale)</label><input id="m2moisture" type="number" min="0" max="100" step="any" required></div><div><label for="m2n">Nitrogen (N)</label><input id="m2n" type="number" min="0" step="any" required></div>
+<div><label for="m2p">Phosphorus (P)</label><input id="m2p" type="number" min="0" step="any" required></div><div><label for="m2k">Potassium (K)</label><input id="m2k" type="number" min="0" step="any" required></div>
+<div class="wide"><button class="btn" type="submit">Suggest fertilizer type</button></div></form><div id="fertilizerErr" class="err" role="alert"></div><div id="fertilizerResult" aria-live="polite"></div></section>
+<section class="formCard"><h2>Daily water demand (ET0)</h2><p class="quiet">Fetch today's forecast by location to fill daily maximum/minimum temperature, rainfall and latitude. The model expects daily rainfall in mm; an annual average is a separate climate statistic and must not be entered as today's rain.</p><div class="weatherActions"><button class="btn ghost" id="et0WeatherCurrent" type="button">Use my current location</button><label class="weatherPlace" for="et0WeatherPlace"><span>Or enter a city / district</span><input id="et0WeatherPlace" type="text" maxlength="120" placeholder="e.g. Pune, Maharashtra"></label><button class="btn ghost" id="et0WeatherSearch" type="button">Get weather for place</button></div><p id="et0WeatherStatus" class="hint" role="status" aria-live="polite"></p><form id="et0Form" class="formGrid">
+<div><label for="et0date">Date</label><input id="et0date" type="date" required></div><div><label for="et0lat">Latitude (°)</label><input id="et0lat" type="number" min="-90" max="90" step="any" required></div>
+<div><label for="et0tmax">Maximum temperature (°C)</label><input id="et0tmax" type="number" step="any" required></div><div><label for="et0tmin">Minimum temperature (°C)</label><input id="et0tmin" type="number" step="any" required></div><div><label for="et0rain">Rainfall (mm)</label><input id="et0rain" type="number" min="0" step="any" required></div>
+<div class="wide"><button class="btn" type="submit">Estimate ET0</button></div></form><div id="et0Err" class="err" role="alert"></div><div id="et0Result" aria-live="polite"></div></section></div>
+<div id="m4" class="mod" hidden><p class="eyebrow">Harvest and selling decision</p><h1>Yield &amp; market</h1><p class="lede">Estimate yield per hectare and total production for your field, then compare market returns after transport and handling costs.</p>
+<div class="alert warn" id="m4DataNote" hidden>This yield model was trained with synthetic data, and the bundled market prices are demo values. Treat the results as a software demonstration, not a real farm forecast or price quote.</div>
+<section class="formCard"><form id="yieldForm" class="formGrid"><div><label for="m4crop">Crop</label><select id="m4crop" name="crop" required></select></div><div><label for="m4area">Farm area (acres)</label><input id="m4area" type="number" min="0.01" step="any" value="2" required></div><div id="m4Categories" class="wide formGrid"></div><div id="m4Numbers" class="wide formGrid"></div>
+<h2 class="wide">Market cost assumptions</h2><div><label for="m4truck">Truck capacity (quintal)</label><input id="m4truck" type="number" min="1" step="any" value="100"></div><div><label for="m4rate">Truck cost (₹ per km)</label><input id="m4rate" type="number" min="0" step="any" value="30"></div><div><label for="m4fee">Market fee (%)</label><input id="m4fee" type="number" min="0" max="100" step="any" value="1"></div><div><label for="m4handling">Handling (₹ per quintal)</label><input id="m4handling" type="number" min="0" step="any" value="10"></div>
+<div class="wide"><button class="btn" type="submit">Estimate yield and compare markets</button><p class="quiet">Area is converted to hectares for the model. Change the cost assumptions to local quotes before using market comparisons.</p></div></form><div id="yieldErr" class="err" role="alert"></div><div id="yieldResult" class="resultCards" aria-live="polite"></div></section></div>
+<div id="farmer" class="mod"><p class="eyebrow">Your farm, in one place</p><h1>Farmer profile</h1><p class="lede">Create a local farm record. You’ll receive a Farmer ID to look up the details later.</p>
+<div class="photoGrid"><figure class="photoCard"><img src="https://images.unsplash.com/photo-1712042360657-2295921f3d3a?auto=format&amp;fit=crop&amp;w=900&amp;q=80" alt="Green crop rows in a South Indian farm field" loading="lazy"><figcaption>Growing fields, season by season</figcaption></figure><figure class="photoCard"><img src="https://images.unsplash.com/photo-1721520290342-7d4362e180bb?auto=format&amp;fit=crop&amp;w=900&amp;q=80" alt="Sunlit tomato plant leaves" loading="lazy"><figcaption>Keep crop health notes close</figcaption></figure><figure class="photoCard"><img src="https://images.unsplash.com/photo-1744726006622-f31b79d86642?auto=format&amp;fit=crop&amp;w=900&amp;q=80" alt="Vegetable crop rows growing in a field" loading="lazy"><figcaption>Build a useful farm history</figcaption></figure></div>
+<div class="cols"><section class="formCard"><h2>Create a farm record</h2><p class="quiet">Your details are saved to this project’s local SQLite database. Do not upload sensitive identity documents.</p><form id="farmerForm" class="formGrid">
+<div><label for="farmerName">Farmer name *</label><input id="farmerName" name="name" maxlength="120" required></div><div><label for="farmerPhone">Phone number *</label><input id="farmerPhone" name="phone" type="tel" maxlength="30" required></div><div><label for="farmerEmail">Email</label><input id="farmerEmail" name="email" type="email" maxlength="254"></div><div><label for="farmerPostal">Postal code</label><input id="farmerPostal" name="postal_code" maxlength="20"></div>
+<div><label for="village">Village / town *</label><input id="village" name="village" maxlength="120" required></div><div><label for="district">District *</label><input id="district" name="district" maxlength="120" required></div><div><label for="state">State *</label><input id="state" name="state" maxlength="120" required></div><div><label for="landAcres">Farm area (acres) *</label><input id="landAcres" name="land_acres" type="number" min="0.01" max="1000000" step="any" required></div>
+<div class="wide"><label for="crops">Crops grown (comma separated) *</label><input id="crops" name="crops" placeholder="e.g. rice, tomato, maize" maxlength="1000" required></div><div><label for="soilType">Soil type</label><input id="soilType" name="soil_type" maxlength="120" placeholder="e.g. black soil, alluvial"></div><div><label for="irrigation">Irrigation / water source</label><input id="irrigation" name="irrigation" maxlength="200" placeholder="e.g. borewell, canal, rainfed"></div><div><label for="soilN">Nitrogen (N)</label><input id="soilN" name="soil_n" type="number" min="0" step="any"></div><div><label for="soilP">Phosphorus (P)</label><input id="soilP" name="soil_p" type="number" min="0" step="any"></div><div><label for="soilK">Potassium (K)</label><input id="soilK" name="soil_k" type="number" min="0" step="any"></div><div><label for="soilPh">Soil pH</label><input id="soilPh" name="soil_ph" type="number" min="0" max="14" step="any"></div><div><label for="latitude">Latitude (optional)</label><input id="latitude" name="latitude" type="number" min="-90" max="90" step="any"></div><div><label for="longitude">Longitude (optional)</label><input id="longitude" name="longitude" type="number" min="-180" max="180" step="any"></div><div class="wide"><label for="soilNotes">Soil and farm notes</label><textarea id="soilNotes" name="soil_notes" maxlength="2000" placeholder="Season or other details you want to remember"></textarea></div>
+<div class="wide"><label for="profilePhoto">Profile photo (optional)</label><input id="profilePhoto" name="profile_photo" type="file" accept="image/jpeg,image/png,image/webp"><img class="photoPreview" id="profilePhotoPreview" alt="Selected profile photo preview" hidden><p class="quiet">JPG, PNG or WEBP, up to 10 MB.</p></div><div class="wide"><label for="farmerFiles">Supporting files (optional)</label><input id="farmerFiles" name="files" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple><p class="quiet">PDF or farm photos, up to 10 MB each.</p></div><div class="wide"><button class="btn" type="submit">Create Farmer ID</button></div></form><div class="err" id="farmerErr" role="alert"></div><div id="farmerResult" aria-live="polite"></div></section>
+<section class="formCard"><h2>Find a saved profile</h2><p class="quiet">Enter the Farmer ID you received when the profile was created.</p><form id="lookupForm"><label for="lookupId">Farmer ID</label><input id="lookupId" placeholder="AG-XXXXXXXXXXXXXXXXXXXX" required><button class="btn" type="submit" style="margin-top:12px">Look up profile</button></form><div class="err" id="lookupErr" role="alert"></div><div id="lookupResult" aria-live="polite"></div></section></div></div>
+</main>
+</div>
+<script src="/app.js?v=20261207-2" defer></script>
+<script>
+const $=id=>document.getElementById(id);
+function showModule(name,updateUrl=false){const button=document.querySelector(`nav [data-m="${name}"]`);if(!button)return;$("welcome").hidden=true;$("appShell").hidden=false;document.querySelectorAll(".mod").forEach(m=>m.hidden=m.id!==name);document.querySelectorAll("nav [data-m]").forEach(b=>{if(b===button)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});if(updateUrl&&location.hash!==`#${name}`)history.pushState({module:name},"",`#${name}`);}
+document.querySelectorAll("nav [data-m]").forEach(b=>b.onclick=()=>showModule(b.dataset.m,true));
+$("enterApp").onclick=()=>{showModule("farmer",true);window.scrollTo({top:0,behavior:"smooth"})};
+function syncModuleFromUrl(){const name=location.hash.slice(1);if(name)showModule(name);}
+window.addEventListener("hashchange",syncModuleFromUrl);window.addEventListener("popstate",syncModuleFromUrl);syncModuleFromUrl();
+const fmt=s=>s.replace("___"," – ").replace(/_/g," ").replace("Corn (maize)","Maize");
+let coords=null;
+const img=$("img"),drop=$("drop");
+function show(file){if(!file)return;const u=URL.createObjectURL(file);drop.innerHTML="";const i=new Image();i.src=u;i.alt="Selected leaf photo";drop.appendChild(i)}
+img.onchange=()=>show(img.files[0]);
+["dragover","dragenter"].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",ev=>{if(ev.dataTransfer.files[0]){img.files=ev.dataTransfer.files;show(img.files[0])}});
+document.querySelectorAll("[name=wm]").forEach(r=>r.onchange=()=>{const v=document.querySelector("[name=wm]:checked").value;$("locBox").hidden=v!=="loc";$("manBox").hidden=v!=="man"});
+$("locBtn").onclick=()=>{const m=$("locMsg");if(!navigator.geolocation){m.textContent="Your browser cannot share location. Enter the weather yourself.";return}
+ m.textContent="Finding your location…";
+ navigator.geolocation.getCurrentPosition(p=>{coords={lat:p.coords.latitude,lon:p.coords.longitude};m.textContent="Location saved. Weather will be looked up automatically."},
+ ()=>{coords=null;m.textContent="Location was blocked. Allow it in the browser, or enter the weather yourself."})};
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function render(r){
+ const o=$("out");o.innerHTML="";
+ o.appendChild(el("h2","",r.disease?fmt(r.prediction):fmt(r.crop+"___Healthy leaf")));
+ const c=Math.round(r.confidence*100);
+ o.appendChild(el("p","hint","Confidence "+c+"%"));
+ const b=el("div","bar");b.setAttribute("role","img");b.setAttribute("aria-label","Confidence "+c+"%");b.appendChild(document.createElement("i")).style.width=c+"%";o.appendChild(b);
+ if(r.risk_level){const p=el("p");p.append("Spread risk: ");p.appendChild(el("span","lvl "+r.risk_level,r.risk_level));o.appendChild(p)}
+ o.appendChild(el("div","alert"+(r.status==="uncertain"?" warn":""),r.alert));
+ const d=el("dl");const add=(k,v)=>{d.appendChild(el("dt","",k));d.appendChild(el("dd","",v))};
+ if(r.weather){add("Weather used",r.weather.temp_mean+" °C, "+r.weather.rh_mean+"% humidity, "+r.weather.rain_7d+" mm rain ("+r.weather.source+")");
+  if(r.weather_risk!=null)add("Weather favours disease",Math.round(r.weather_risk*100)+"%")}
+ add("Lesion area (experimental)",r.severity.label+" ("+Math.round(r.severity.fraction*100)+"% of leaf colour)");
+ o.appendChild(d);
+ o.appendChild(el("h3","","Other possibilities"));
+ const ul=el("ul","top");r.top_k.forEach(([n,p])=>{const li=el("li");li.appendChild(el("span","",fmt(n)));li.appendChild(el("span","",Math.round(p*100)+"%"));ul.appendChild(li)});o.appendChild(ul);
+ const g=r.guideline;
+ if(g){o.appendChild(el("h3","","What the guidelines say"));o.appendChild(el("p","",g.summary));o.appendChild(el("p","hint","Source: "+g.source))}
+ else if(r.disease)o.appendChild(el("p","note","No verified treatment guideline has been added for this disease yet. Ask your local Krishi Vigyan Kendra or agriculture officer before spraying anything."));
+ o.appendChild(el("p","note","AgriGuide supports your decision. It does not replace an expert. Accuracy on real farm photos is still being tested."));
+}
+$("f").onsubmit=async e=>{
+ e.preventDefault();$("err").textContent="";
+ const fd=new FormData();fd.append("image",img.files[0]);fd.append("crop",$("crop").value);
+ const m=document.querySelector("[name=wm]:checked").value;
+ if(m==="man"){const v=[$("temp").value,$("rh").value,$("rain").value];
+  if(v.some(x=>x==="")){$("err").textContent="Fill in temperature, humidity and rain, or choose Skip.";return}
+  fd.append("temp",v[0]);fd.append("rh",v[1]);fd.append("rain",v[2])}
+ if(m==="loc"&&location.protocol!=="file:"){if(!coords){$("err").textContent="Tap Share my location first, or choose another weather option.";return}
+  fd.append("lat",coords.lat);fd.append("lon",coords.lon)}
+ if(location.protocol==="file:"){$("err").textContent="Open AgriGuide through the local web server to analyze a leaf.";return}
+ const go=$("go");go.disabled=true;go.textContent="Checking…";
+ try{const res=await fetch("/api/m3/predict",{method:"POST",body:fd});const j=await res.json();
+  if(!res.ok)throw new Error(j.detail||"Something went wrong.");render(j)}
+ catch(x){$("err").textContent=x.message}
+ finally{go.disabled=false;go.textContent="Check this leaf"}};
+</script>
+</body>
+</html>

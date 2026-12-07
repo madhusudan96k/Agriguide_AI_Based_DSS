@@ -1,0 +1,4 @@
+features,accuracy,accuracy_sd,macro_f1,macro_f1_sd
+"soil only (N,P,K,pH)",0.7905,0.0125,0.7868,0.0121
+weather only,0.9211,0.0109,0.9203,0.0115
+soil + weather,0.9953,0.0028,0.9953,0.0028

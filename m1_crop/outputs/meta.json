@@ -1,0 +1,61 @@
+{
+ "best_model": "random_forest",
+ "validation": {
+  "logistic_regression": {
+   "val_accuracy": 0.9757575757575757,
+   "val_macro_f1": 0.976206191758826
+  },
+  "random_forest": {
+   "val_accuracy": 1.0,
+   "val_macro_f1": 1.0
+  },
+  "hist_gradient_boosting": {
+   "val_accuracy": 0.9939393939393939,
+   "val_macro_f1": 0.9939326524421074
+  }
+ },
+ "test": {
+  "accuracy": 0.9939393939393939,
+  "macro_f1": 0.9939326524421074
+ },
+ "features": [
+  "N",
+  "P",
+  "K",
+  "ph",
+  "temperature",
+  "humidity",
+  "rainfall"
+ ],
+ "excluded": [],
+ "feature_ranges": {
+  "N": [
+   0.0,
+   140.0
+  ],
+  "P": [
+   5.0,
+   145.0
+  ],
+  "K": [
+   5.0,
+   205.0
+  ],
+  "ph": [
+   3.504752314,
+   9.93509073
+  ],
+  "temperature": [
+   8.825674745,
+   43.67549305
+  ],
+  "humidity": [
+   14.25803981,
+   99.98187601
+  ],
+  "rainfall": [
+   20.21126747,
+   298.5601175
+  ]
+ }
+}

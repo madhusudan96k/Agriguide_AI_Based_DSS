@@ -1,0 +1,6 @@
+{
+  "best_model": "Random forest",
+  "holdout_accuracy": 1.0,
+  "holdout_macro_f1": 1.0,
+  "rows_used": 99
+}

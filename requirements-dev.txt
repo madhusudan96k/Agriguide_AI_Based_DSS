@@ -1,0 +1,4 @@
+# Install after the relevant module requirements.txt files.
+pytest
+onnx
+httpx2
